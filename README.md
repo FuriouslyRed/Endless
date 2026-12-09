@@ -36,6 +36,10 @@ re-signed by definition.
 2. Force-stop Endel (or reboot) so the hooks are injected.
 3. Open Endelium to configure. Toggles are picked up by the next licence read.
 
+On a KernelSU install the LSPosed manager has no launcher icon of its own — it
+runs inside `com.android.shell`. Reach it from the module-installed notification,
+or `adb shell am start -n com.android.shell/org.lsposed.manager.ui.activity.MainActivity`.
+
 ## How it works
 
 Endel models entitlement as a single value, `LicenseState(type = trial | promo |
