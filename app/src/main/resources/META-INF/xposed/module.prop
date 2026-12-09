@@ -1,0 +1,11 @@
+id=io.github.furiouslyred.endelium
+name=Endelium
+description=Premium unlock and interface cleanup for Endel.
+version=0.1.0
+versionCode=1
+author=FuriouslyRed
+minApiVersion=102
+targetApiVersion=102
+staticScope=false
+autoHotReload=true
+exceptionMode=protective

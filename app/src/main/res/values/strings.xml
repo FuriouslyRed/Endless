@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Endelium</string>
+    <string name="xposed_description">Unlocks Endel premium and strips paywall surfaces.</string>
+    <string name="section_premium">Premium</string>
+    <string name="section_premium_desc">Reports an active subscription to the app.</string>
+    <string name="section_appearance">Appearance</string>
+    <string name="section_about">About</string>
+    <string name="title_active">Endelium is active</string>
+    <string name="title_scope">Scope</string>
+    <string name="scope_value">com.endel.endel</string>
+</resources>
