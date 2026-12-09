@@ -4,6 +4,7 @@ import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import io.github.furiouslyred.endelium.core.HookTracker
 import io.github.furiouslyred.endelium.core.ModuleLog
+import io.github.furiouslyred.endelium.core.PrefKeys
 import io.github.furiouslyred.endelium.core.Prefs
 import java.lang.reflect.Method
 
@@ -20,6 +21,11 @@ import java.lang.reflect.Method
  * All three live in `com.endel.endel.models`, which Endel intentionally keeps
  * unobfuscated (the model classes are bound to kotlinx.serialization descriptors),
  * so these names survive app updates far better than the obfuscated UI classes.
+ *
+ * Each hook is individually selectable through [PrefKeys.KEY_HOOK_MASK]. That is
+ * a debugging affordance, not a feature: Endel ships PairIP, whose native layer
+ * aborts the process on some kinds of instrumentation, so being able to bisect
+ * to a single hook without rebuilding is worth the extra branch.
  */
 object LicenseHooks {
 
@@ -27,10 +33,16 @@ object LicenseHooks {
     private const val LICENSE_STATE_KT = "com.endel.endel.models.LicenseStateKt"
     private const val LICENSE_TYPE = "com.endel.endel.models.LicenseType"
 
-    fun install(module: XposedModule, classLoader: ClassLoader) {
-        installBooleanGate(module, classLoader, "isSubscribed")
-        installBooleanGate(module, classLoader, "isPaid")
-        installActiveType(module, classLoader)
+    fun install(module: XposedModule, classLoader: ClassLoader, mask: Int) {
+        if (mask and PrefKeys.HOOK_SUBSCRIBED != 0) {
+            installBooleanGate(module, classLoader, "isSubscribed")
+        }
+        if (mask and PrefKeys.HOOK_PAID != 0) {
+            installBooleanGate(module, classLoader, "isPaid")
+        }
+        if (mask and PrefKeys.HOOK_TYPE != 0) {
+            installActiveType(module, classLoader)
+        }
     }
 
     private fun installBooleanGate(module: XposedModule, classLoader: ClassLoader, name: String) {

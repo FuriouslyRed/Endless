@@ -7,11 +7,18 @@ features stop asking for a purchase. It never modifies the installed APK:
 Endel runs exactly as shipped from Play, and the module changes what the app
 sees at runtime.
 
-## Status
+## Status: blocked by PairIP
 
-Early. The licence hook is implemented and builds clean; on-device verification
-and the interface cleanup pass are still to come. See
-[`docs/RESEARCH.md`](docs/RESEARCH.md) for the full reverse-engineering notes.
+Endel ships PairIP, and `libpairipcore.so` detects LSPosed injection itself: with
+the module enabled — even with **every hook disabled** — the app dies with
+`SIGSEGV` in `libpairipcore.so` before any module code runs. Untouched APK,
+matching signature, two different `staticScope` values: identical crash at
+identical fault address. Any module in scope reproduces it.
+
+This is not a defect in this module and cannot be fixed from inside one. See
+[`docs/RESEARCH.md`](docs/RESEARCH.md) §0 for the evidence and the upstream
+Vector issues. The hook set is implemented and correct; it is unreachable until
+PairIP is neutralised natively.
 
 ## Requirements
 

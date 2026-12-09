@@ -4,6 +4,65 @@ Recon performed against the official Play build `3.140.178`
 (versionCode `314017800`, `installerPackageName=com.android.vending`) on a
 Galaxy S25 Ultra, Android 17.
 
+## 0. BLOCKER: PairIP detects LSPosed injection itself
+
+**Runtime hooking of Endel 3.140.178 is not possible with LSPosed/Vector.** PairIP
+does not only verify the APK signature — `libpairipcore.so` also detects that a
+module has been injected into the process and crashes it before any module code
+runs.
+
+Measured on the official Play build (`3.140.178`, untouched APK):
+
+| Test | Result |
+| :-- | :-- |
+| Module absent | launches, `libpairipcore` never faults |
+| Module enabled, all hooks installed | SIGSEGV in `libpairipcore.so` |
+| Module enabled, **hook mask = None** (only binds prefs and logs) | SIGSEGV, identical |
+| `staticScope=false` and `staticScope=true` | SIGSEGV, identical |
+| `Modification: none` — APK signature untouched | still SIGSEGV |
+
+Crash signature, identical in every case:
+
+```
+signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0xefda2462d84051e7
+#00 pc 0000000000047d50  ...split_config.arm64_v8a.apk!libpairipcore.so
+```
+
+Two facts settle it:
+
+1. **The same fault address every time**, including the earlier re-signed-build
+   attempts from the Morphe investigation. A detection path that aborts would
+   not land on one fixed garbage pointer; a corrupted VM table does.
+2. **`Endelium` never logs a single line**, not even from `onModuleLoaded`. The
+   module is not misbehaving — the process dies before LSPosed finishes loading
+   it.
+
+`0x47d50` is inside a table-driven interpreter loop:
+
+```
+ldr  x19, [x8, w9, uxtw]   ; operand/table slot
+ldrsw x1, [x19]            ; dereference -> fault
+```
+
+i.e. the VM walks an entry that LSPosed's extra in-process dex has invalidated.
+That also explains why the re-signed build died at the same place: PairIP's
+bytecode key/table and the process's dex set have to agree exactly.
+
+This is documented upstream, for other PairIP apps as well:
+
+- JingMatrix/Vector #576 ("able to detect LSPosed and crash the app every time
+  you target it with ANY LSPosed module, even one that does absolutely nothing")
+- JingMatrix/Vector #405 (ChatGPT, same SIGSEGV in `libpairipcore.so`)
+- JingMatrix/Vector #727 ("any module in scope causes SIGSEGV in libpairipcore")
+
+Consequence: the only routes that work on a PairIP build are the ones that
+attack `libpairipcore.so` itself (the wild Endel mods ship a patched
+`libpairipcore.so` plus their own `libyrf.so`), or pinning an app version that
+predates PairIP. Neither produces an LSPosed module.
+
+The hook design below remains correct — it is simply unreachable until PairIP is
+neutralised by other means.
+
 ## 1. Why an Xposed module and not a patched APK
 
 Endel ships **PairIP** (`com.pairip.application.Application` in the manifest,
@@ -19,9 +78,10 @@ there: the re-signed build crashed in `VMRunner.<clinit>` with
 `UnsatisfiedLinkError: dlopen failed: library "XA穹" not found` because the
 native layer refused to unwrap its bytecode.
 
-An LSPosed module never touches the APK. Signature intact, PairIP satisfied, and
-the hooks still land because ART resolves them in-process after the VM has
-decoded its bytecode.
+An LSPosed module never touches the APK, so the signature check does pass — but
+that is not sufficient: PairIP also detects the injection itself and crashes the
+process (see section 0). The signature argument alone, which this document
+originally rested on, was wrong.
 
 `VMRunner` reads `assets/<opaque-name>` chunks (the ~155 KB files named
 `0ysV2X9Pn1YvJbww`, `22TlwR64fpBXifLK`, …) and executes them in a native VM.

@@ -22,4 +22,8 @@ object Prefs {
     fun unlockPremium(): Boolean =
         remote?.getBoolean(PrefKeys.KEY_UNLOCK_PREMIUM, PrefKeys.DEFAULT_UNLOCK_PREMIUM)
             ?: PrefKeys.DEFAULT_UNLOCK_PREMIUM
+
+    fun hookMask(): Int =
+        remote?.getInt(PrefKeys.KEY_HOOK_MASK, PrefKeys.DEFAULT_HOOK_MASK)
+            ?: PrefKeys.DEFAULT_HOOK_MASK
 }

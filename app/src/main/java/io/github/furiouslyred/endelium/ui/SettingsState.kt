@@ -17,6 +17,11 @@ class SettingsState(private val prefs: SharedPreferences) {
     )
         private set
 
+    var hookMask by mutableStateOf(
+        prefs.getInt(PrefKeys.KEY_HOOK_MASK, PrefKeys.DEFAULT_HOOK_MASK)
+    )
+        private set
+
     var dynamicColor by mutableStateOf(
         prefs.getBoolean(PrefKeys.KEY_DYNAMIC_COLOR, PrefKeys.DEFAULT_DYNAMIC_COLOR)
     )
@@ -35,6 +40,11 @@ class SettingsState(private val prefs: SharedPreferences) {
     fun updateUnlockPremium(value: Boolean) {
         unlockPremium = value
         prefs.edit().putBoolean(PrefKeys.KEY_UNLOCK_PREMIUM, value).apply()
+    }
+
+    fun updateHookMask(value: Int) {
+        hookMask = value
+        prefs.edit().putInt(PrefKeys.KEY_HOOK_MASK, value).apply()
     }
 
     fun updateDynamicColor(value: Boolean) {

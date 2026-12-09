@@ -9,6 +9,7 @@ object PrefKeys {
     const val PREFS_NAME = "endelium_prefs"
 
     const val KEY_UNLOCK_PREMIUM = "unlock_premium"
+    const val KEY_HOOK_MASK = "hook_mask"
     const val KEY_DYNAMIC_COLOR = "dynamic_color"
     const val KEY_AMOLED = "amoled"
     const val KEY_THEME_MODE = "theme_mode"
@@ -22,4 +23,13 @@ object PrefKeys {
     const val THEME_SYSTEM = "system"
     const val THEME_LIGHT = "light"
     const val THEME_DARK = "dark"
+
+    // Hook mask bits. Kept fine-grained so a crash can be bisected to one hook
+    // without rebuilding: Endel's PairIP layer aborts the process on startup.
+    const val HOOK_SUBSCRIBED = 1
+    const val HOOK_PAID = 2
+    const val HOOK_TYPE = 4
+    const val HOOK_ALL = HOOK_SUBSCRIBED or HOOK_PAID or HOOK_TYPE
+
+    const val DEFAULT_HOOK_MASK = HOOK_ALL
 }

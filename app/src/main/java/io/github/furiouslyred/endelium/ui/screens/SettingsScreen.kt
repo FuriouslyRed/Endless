@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import io.github.furiouslyred.endelium.BuildConfig
 import io.github.furiouslyred.endelium.core.PrefKeys
 import io.github.furiouslyred.endelium.ui.SettingsState
+import io.github.furiouslyred.endelium.ui.components.SettingsActionRow
 import io.github.furiouslyred.endelium.ui.components.SettingsInfoRow
 import io.github.furiouslyred.endelium.ui.components.SettingsSection
 import io.github.furiouslyred.endelium.ui.components.SettingsSwitchRow
@@ -103,6 +104,18 @@ fun SettingsScreen(state: SettingsState) {
             }
 
             item {
+                SettingsSection(title = "Diagnostics") {
+                    SettingsActionRow(
+                        title = "Installed hooks",
+                        description = "Tap to cycle which licence hooks are installed. " +
+                            "Use it to bisect a startup crash.",
+                        value = hookMaskLabel(state.hookMask),
+                        onClick = { state.updateHookMask(nextHookMask(state.hookMask)) },
+                    )
+                }
+            }
+
+            item {
                 SettingsSection(title = "Module") {
                     SettingsInfoRow(title = "Version", value = BuildConfig.VERSION_NAME)
                     SettingsInfoRow(title = "Scope", value = "com.endel.endel")
@@ -131,4 +144,21 @@ fun SettingsScreen(state: SettingsState) {
             }
         }
     }
+}
+
+private fun hookMaskLabel(mask: Int): String = when (mask) {
+    PrefKeys.HOOK_ALL -> "All three"
+    PrefKeys.HOOK_SUBSCRIBED -> "isSubscribed"
+    PrefKeys.HOOK_PAID -> "isPaid"
+    PrefKeys.HOOK_TYPE -> "getType"
+    0 -> "None"
+    else -> "Custom ($mask)"
+}
+
+private fun nextHookMask(mask: Int): Int = when (mask) {
+    PrefKeys.HOOK_ALL -> PrefKeys.HOOK_SUBSCRIBED
+    PrefKeys.HOOK_SUBSCRIBED -> PrefKeys.HOOK_PAID
+    PrefKeys.HOOK_PAID -> PrefKeys.HOOK_TYPE
+    PrefKeys.HOOK_TYPE -> 0
+    else -> PrefKeys.HOOK_ALL
 }
