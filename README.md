@@ -1,4 +1,4 @@
-# Endelium
+# Endless
 
 An LSPosed module for [Endel](https://endel.io) (`com.endel.endel`).
 
